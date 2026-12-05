@@ -10,6 +10,7 @@ import au.kilemon.messagequeue.queue.exception.DuplicateMessageException
 import au.kilemon.messagequeue.queue.exception.HealthCheckFailureException
 import au.kilemon.messagequeue.rest.controller.model.CreateMessage
 import au.kilemon.messagequeue.rest.response.KeysResponse
+import au.kilemon.messagequeue.rest.response.MessageListResponse
 import au.kilemon.messagequeue.rest.response.MessageResponse
 import au.kilemon.messagequeue.rest.response.OwnersMapResponse
 import io.swagger.v3.oas.annotations.Hidden
@@ -381,13 +382,13 @@ open class MessageQueueController : HasLogger
                  @Parameter(`in` = ParameterIn.QUERY, required = false, description = "Paging parameter: page number. Default is page 1.")
                  @RequestParam(required = false, name = RestParameters.PAGE) pageNum: Int = RestParameters.DEFAULT_PAGE_NUMBER,
                  @Parameter(`in` = ParameterIn.QUERY, required = false, description = "Paging parameter: page size. Default is 100")
-                 @RequestParam(required = false, name = RestParameters.PAGE_SIZE) pageSize: Int = RestParameters.DEFAULT_PAGE_SIZE): ResponseEntity<Page<QueueMessage>>
+                 @RequestParam(required = false, name = RestParameters.PAGE_SIZE) pageSize: Int = RestParameters.DEFAULT_PAGE_SIZE): ResponseEntity<MessageListResponse>
     {
         authenticator.canAccessSubQueue(subQueue)
         val page = PageRequest.of(RestParameters.getPageNumber(pageNum), RestParameters.getPageSize(pageSize), Sort.Direction.ASC, "id")
-        val assignedMessages: Queue<QueueMessage> = messageQueue.getAssignedMessagesInSubQueue(subQueue, assignedTo, page)
+        val assignedMessages: Queue<QueueMessage> = messageQueue.getAssignedMessagesInSubQueue(subQueue, assignedTo)
         LOG.debug("Found [{}] owned entries within sub-queue [{}] for user with identifier [{}].", assignedMessages.size, subQueue, assignedTo)
-        return ResponseEntity.ok(assignedMessages.stream().toList())
+        return ResponseEntity.ok(MessageListResponse(assignedMessages.stream().toList()))
     }
 
     /**
