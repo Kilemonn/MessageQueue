@@ -8,9 +8,9 @@ val testContainersVersion = "2.0.3"
 plugins {
     id("org.springframework.boot") version "4.0.5"
     id("io.spring.dependency-management") version "1.1.7"
-    kotlin("jvm") version "2.3.10"
+    kotlin("jvm") version "2.5.0"
     kotlin("plugin.spring") version "2.3.10"
-    jacoco
+    id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
 
 group = "au.kilemon"
@@ -42,8 +42,6 @@ dependencies {
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${springDocVersion}")
 
     implementation("com.google.code.gson:gson:2.13.1")
-
-    compileOnly("org.projectlombok:lombok:1.18.38")
 
     // https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-reflect
     runtimeOnly("org.jetbrains.kotlin:kotlin-reflect:2.3.10")
@@ -99,23 +97,28 @@ configurations.all {
 
 tasks.test {
     useJUnitPlatform()
-    jvmArgs("--add-opens", "java.base/java.util=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED")
-    finalizedBy(tasks.jacocoTestReport)
+    jvmArgs(
+        "--add-opens", "java.base/java.util=ALL-UNNAMED",
+        "--add-opens", "java.base/java.lang=ALL-UNNAMED"
+    )
 }
 
 tasks.withType<KotlinCompile> {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 }
 
-jacoco {
-    toolVersion = "0.8.12"
-}
-
-tasks.jacocoTestReport {
-    dependsOn(tasks.test) // Generate the report after the tests
+kover {
     reports {
-        xml.required.set(false)
-        csv.required.set(true)
+        filters {
+            excludes {
+                classes("*.dto.*", "*Generated*")
+                annotatedBy("javax.persistence.Entity", "jakarta.persistence.Entity")
+            }
+        }
+        verify {
+            rule {
+                minBound(80) // Minimum line coverage percentage
+            }
+        }
     }
 }

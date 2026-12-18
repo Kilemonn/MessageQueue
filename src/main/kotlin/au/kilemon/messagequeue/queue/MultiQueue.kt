@@ -3,12 +3,13 @@ package au.kilemon.messagequeue.queue
 import au.kilemon.messagequeue.authentication.authenticator.MultiQueueAuthenticator
 import au.kilemon.messagequeue.logging.HasLogger
 import au.kilemon.messagequeue.message.QueueMessage
-import au.kilemon.messagequeue.queue.exception.*
-import lombok.Generated
+import au.kilemon.messagequeue.queue.exception.DuplicateMessageException
+import au.kilemon.messagequeue.queue.exception.HealthCheckFailureException
+import au.kilemon.messagequeue.queue.exception.IllegalSubQueueIdentifierException
+import au.kilemon.messagequeue.queue.exception.MessageDeleteException
+import au.kilemon.messagequeue.queue.exception.MessageUpdateException
 import org.slf4j.Logger
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.PageRequest
 import java.util.Optional
 import java.util.Queue
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -31,8 +32,6 @@ abstract class MultiQueue: Queue<QueueMessage>, HasLogger
     abstract override val LOG: Logger
 
     @Autowired
-    @get:Generated
-    @set:Generated
     protected lateinit var multiQueueAuthenticator: MultiQueueAuthenticator
 
     /**
@@ -366,10 +365,10 @@ abstract class MultiQueue: Queue<QueueMessage>, HasLogger
     }
 
     /**
-     * Returns the `sub-queue` that the [QueueMessage] with the provided [UUID] exists in.
+     * Returns the `sub-queue` that the [QueueMessage] with the provided [java.util.UUID] exists in.
      *
-     * @param uuid the [UUID] (as a [String]) to look up
-     * @return the `sub-queue` [String] if a [QueueMessage] exists with the provided [UUID] otherwise [Optional.empty]
+     * @param uuid the [java.util.UUID] (as a [String]) to look up
+     * @return the `sub-queue` [String] if a [QueueMessage] exists with the provided [java.util.UUID] otherwise [Optional.empty]
      */
     abstract fun containsUUID(uuid: String): Optional<String>
 
@@ -477,7 +476,7 @@ abstract class MultiQueue: Queue<QueueMessage>, HasLogger
                 val wasAdded = add(element)
                 allAdded && wasAdded
             }
-            catch (ex: DuplicateMessageException)
+            catch (_: DuplicateMessageException)
             {
                 false
             }

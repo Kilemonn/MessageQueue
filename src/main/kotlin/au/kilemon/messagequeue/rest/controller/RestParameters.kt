@@ -1,8 +1,5 @@
 package au.kilemon.messagequeue.rest.controller
 
-import lombok.Generated
-import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Sort
 import kotlin.math.max
 import kotlin.math.min
 
@@ -11,7 +8,6 @@ import kotlin.math.min
  *
  * @author github.com/Kilemonn
  */
-@Generated
 object RestParameters
 {
     const val ASSIGNED_TO = "assignedTo"

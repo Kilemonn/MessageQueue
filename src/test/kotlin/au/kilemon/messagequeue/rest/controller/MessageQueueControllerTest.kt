@@ -53,7 +53,8 @@ import java.util.UUID
 @WebMvcTest(controllers = [MessageQueueController::class],
     properties = [
         "${MessageQueueSettings.STORAGE_MEDIUM}=IN_MEMORY", "${MessageQueueSettings.RESTRICTION_MODE}=HYBRID",
-        "${MessageQueueSettings.ACCESS_TOKEN_KEY}=1234567890123456"
+        "${MessageQueueSettings.ACCESS_TOKEN_KEY}=1234567890123456",
+        "${MessageQueueSettings.ACCESS_TOKEN_SALT}=my-salt"
     ])
 @Import(*[QueueConfiguration::class, LoggingConfiguration::class])
 @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)

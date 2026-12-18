@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.google.gson.annotations.SerializedName
 import io.swagger.v3.oas.annotations.media.Schema
-import lombok.Generated
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
@@ -92,6 +91,8 @@ class MessageQueueSettings
          * time the application starts.
          */
         const val ACCESS_TOKEN_KEY: String = "$MESSAGE_QUEUE.access-token.key"
+
+        const val ACCESS_TOKEN_SALT: String = "$MESSAGE_QUEUE.access-token.salt"
     }
 
     /**
@@ -104,8 +105,6 @@ class MessageQueueSettings
     @SerializedName(STORAGE_MEDIUM)
     @JsonProperty(STORAGE_MEDIUM)
     @Value("\${$STORAGE_MEDIUM:$STORAGE_MEDIUM_DEFAULT}")
-    @get:Generated
-    @set:Generated
     lateinit var storageMedium: String
 
     /**
@@ -119,8 +118,6 @@ class MessageQueueSettings
     @SerializedName(RESTRICTION_MODE)
     @JsonProperty(RESTRICTION_MODE)
     @Value("\${$RESTRICTION_MODE:$RESTRICTION_MODE_DEFAULT}")
-    @get:Generated
-    @set:Generated
     lateinit var restrictionMode: String
 
 
@@ -137,8 +134,6 @@ class MessageQueueSettings
     @SerializedName(CACHE_PREFIX)
     @JsonProperty(CACHE_PREFIX)
     @Value("\${$CACHE_PREFIX:}")
-    @get:Generated
-    @set:Generated
     lateinit var cachePrefix: String
 
     /**
@@ -153,8 +148,6 @@ class MessageQueueSettings
     @SerializedName(CACHE_ENDPOINT)
     @JsonProperty(CACHE_ENDPOINT)
     @Value("\${$CACHE_ENDPOINT:$CACHE_ENDPOINT_DEFAULT}")
-    @get:Generated
-    @set:Generated
     lateinit var cacheEndpoint: String
 
     /**
@@ -167,8 +160,6 @@ class MessageQueueSettings
     @SerializedName(REDIS_MODE)
     @JsonProperty(REDIS_MODE)
     @Value("\${$REDIS_MODE:$REDIS_MODE_DEFAULT}")
-    @get:Generated
-    @set:Generated
     lateinit var redisMode: String
 
     /**
@@ -182,8 +173,6 @@ class MessageQueueSettings
     @SerializedName(REDIS_MASTER_NAME)
     @JsonProperty(REDIS_MASTER_NAME)
     @Value("\${$REDIS_MASTER_NAME:$REDIS_MASTER_NAME_DEFAULT}")
-    @get:Generated
-    @set:Generated
     lateinit var redisMasterName: String
 
     /**
@@ -196,8 +185,6 @@ class MessageQueueSettings
     @SerializedName(SQL_ENDPOINT)
     @JsonProperty(SQL_ENDPOINT)
     @Value("\${$SQL_ENDPOINT:}")
-    @get:Generated
-    @set:Generated
     lateinit var sqlEndpoint: String
 
     /**
@@ -209,8 +196,6 @@ class MessageQueueSettings
     @SerializedName(SQL_USERNAME)
     @JsonProperty(SQL_USERNAME)
     @Value("\${$SQL_USERNAME:}")
-    @get:Generated
-    @set:Generated
     lateinit var sqlUsername: String
 
     /**
@@ -233,8 +218,6 @@ class MessageQueueSettings
     @SerializedName(MONGO_HOST)
     @JsonProperty(MONGO_HOST)
     @Value("\${$MONGO_HOST:}")
-    @get:Generated
-    @set:Generated
     lateinit var mongoHost: String
 
     /**
@@ -246,8 +229,6 @@ class MessageQueueSettings
     @SerializedName(MONGO_PORT)
     @JsonProperty(MONGO_PORT)
     @Value("\${$MONGO_PORT:}")
-    @get:Generated
-    @set:Generated
     lateinit var mongoPort: String
 
     /**
@@ -259,8 +240,6 @@ class MessageQueueSettings
     @SerializedName(MONGO_DATABASE)
     @JsonProperty(MONGO_DATABASE)
     @Value("\${$MONGO_DATABASE:}")
-    @get:Generated
-    @set:Generated
     lateinit var mongoDatabase: String
 
     /**
@@ -272,8 +251,6 @@ class MessageQueueSettings
     @SerializedName(MONGO_USERNAME)
     @JsonProperty(MONGO_USERNAME)
     @Value("\${$MONGO_USERNAME:}")
-    @get:Generated
-    @set:Generated
     lateinit var mongoUsername: String
 
     /**
@@ -295,7 +272,5 @@ class MessageQueueSettings
     @SerializedName(MONGO_URI)
     @JsonProperty(MONGO_URI)
     @Value("\${$MONGO_URI:}")
-    @get:Generated
-    @set:Generated
     lateinit var mongoUri: String
 }

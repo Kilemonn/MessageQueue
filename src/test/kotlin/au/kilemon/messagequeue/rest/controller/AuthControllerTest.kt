@@ -41,7 +41,8 @@ import java.util.Optional
 @ExtendWith(SpringExtension::class)
 @WebMvcTest(controllers = [AuthController::class],
     properties = ["${MessageQueueSettings.STORAGE_MEDIUM}=IN_MEMORY", "${MessageQueueSettings.RESTRICTION_MODE}=HYBRID",
-        "${MessageQueueSettings.ACCESS_TOKEN_KEY}=1234567890123456"
+        "${MessageQueueSettings.ACCESS_TOKEN_KEY}=1234567890123456",
+        "${MessageQueueSettings.ACCESS_TOKEN_SALT}=a-salt"
     ]
 )
 @Import(*[QueueConfiguration::class, LoggingConfiguration::class])

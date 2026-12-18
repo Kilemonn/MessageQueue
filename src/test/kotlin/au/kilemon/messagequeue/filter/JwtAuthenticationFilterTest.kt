@@ -40,6 +40,7 @@ import java.util.Optional
 @TestPropertySource(properties = [
     "${MessageQueueSettings.RESTRICTION_MODE}=HYBRID",
     "${MessageQueueSettings.ACCESS_TOKEN_KEY}=1234567890123456",
+    "${MessageQueueSettings.ACCESS_TOKEN_SALT}=a-salt",
 ])
 class JwtAuthenticationFilterTest
 {

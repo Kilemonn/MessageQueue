@@ -91,21 +91,11 @@ class NoneModeJwtTokenProviderTest : JwtTokenProviderTest()
     fun testGetKey_emptyOrBlankKey()
     {
         Assertions.assertThrows(NoKeyProvidedException::class.java) {
-            jwtTokenProvider.getKey("")
+            jwtTokenProvider.getKey("", "")
         }
 
         Assertions.assertThrows(NoKeyProvidedException::class.java) {
-            jwtTokenProvider.getKey("   ")
+            jwtTokenProvider.getKey("   ", "    ")
         }
-    }
-
-    /**
-     * Ensure when [JwtTokenProvider.getKey] with a non-blank argument that it will be returned as a [ByteArray].
-     */
-    @Test
-    fun testGetKey_withProvidedKey()
-    {
-        val newKey = "testGetOrGenerateKey_withProvidedKey"
-        Assertions.assertTrue(newKey.toByteArray().contentEquals(jwtTokenProvider.getKey(newKey)))
     }
 }

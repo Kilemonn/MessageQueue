@@ -1,6 +1,5 @@
 package au.kilemon.messagequeue
 
-import lombok.Generated
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 
@@ -26,7 +25,6 @@ open class MessageQueueApplication
  *
  * @param args program commandline arguments
  */
-@Generated // Skip coverage on this method
 fun main(args: Array<String>)
 {
     runApplication<MessageQueueApplication>(*args)

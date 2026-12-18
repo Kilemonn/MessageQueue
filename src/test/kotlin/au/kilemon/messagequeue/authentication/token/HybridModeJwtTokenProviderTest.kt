@@ -17,13 +17,15 @@ import java.util.Date
  * @author github.com/Kilemonn
  */
 @TestPropertySource(properties = ["${MessageQueueSettings.RESTRICTION_MODE}=HYBRID",
-"${MessageQueueSettings.ACCESS_TOKEN_KEY}=${HybridModeJwtTokenProviderTest.KEY}"
+    "${MessageQueueSettings.ACCESS_TOKEN_KEY}=${HybridModeJwtTokenProviderTest.KEY}",
+    "${MessageQueueSettings.ACCESS_TOKEN_SALT}=${HybridModeJwtTokenProviderTest.SALT}",
 ])
 class HybridModeJwtTokenProviderTest : JwtTokenProviderTest()
 {
     companion object
     {
         const val KEY: String = "1234567890123456"
+        const val SALT: String = "a-salt"
     }
 
     @BeforeEach
@@ -123,36 +125,17 @@ class HybridModeJwtTokenProviderTest : JwtTokenProviderTest()
     }
 
     /**
-     * Ensure the [JwtTokenProvider.tokenKey] is set from the provided property value.
-     */
-    @Test
-    fun testCheckTokenDefaultValue()
-    {
-        Assertions.assertEquals(KEY, jwtTokenProvider.tokenKey)
-    }
-
-    /**
      * Ensure when [JwtTokenProvider.getKey] is called with an empty or blank string that it throws [NoKeyProvidedException].
      */
     @Test
     fun testGetKey_emptyOrBlankKey()
     {
         Assertions.assertThrows(NoKeyProvidedException::class.java) {
-            jwtTokenProvider.getKey("")
+            jwtTokenProvider.getKey("", "")
         }
 
         Assertions.assertThrows(NoKeyProvidedException::class.java) {
-            jwtTokenProvider.getKey("   ")
+            jwtTokenProvider.getKey("   ", "   ")
         }
-    }
-
-    /**
-     * Ensure when [JwtTokenProvider.getKey] with a non-blank argument that it will be returned as a [ByteArray].
-     */
-    @Test
-    fun testGetKey_withProvidedKey()
-    {
-        val newKey = "testGetOrGenerateKey_withProvidedKey"
-        Assertions.assertTrue(newKey.toByteArray().contentEquals(jwtTokenProvider.getKey(newKey)))
     }
 }
