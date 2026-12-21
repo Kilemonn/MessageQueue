@@ -45,6 +45,11 @@ class RedisMultiQueue(private val prefix: String) : MultiQueue(), HasLogger, Cac
 
     override fun getSubQueueInternal(subQueue: String): Queue<QueueMessage>
     {
+        if (cacheKeyManager.getReservedKeys().contains(appendPrefix(subQueue)))
+        {
+            throw IllegalSubQueueIdentifierException(subQueue)
+        }
+
         val queue = ConcurrentLinkedQueue<QueueMessage>()
         val set = redisTemplate.opsForZSet().range(appendPrefix(subQueue), 0, getSubQueueSize(subQueue).toLong())
         if (!set.isNullOrEmpty())

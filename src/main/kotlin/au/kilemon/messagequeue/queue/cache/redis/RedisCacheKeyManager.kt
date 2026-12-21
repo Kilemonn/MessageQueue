@@ -11,7 +11,7 @@ import org.springframework.data.redis.core.RedisTemplate
  *
  * @author github.com/Kilemonn
  */
-class RedisCacheKeyManager: CacheKeyManager()
+class RedisCacheKeyManager(prefix: String): CacheKeyManager(prefix)
 {
     @Qualifier("RedisCacheKeyManagerTemplate")
     @Autowired

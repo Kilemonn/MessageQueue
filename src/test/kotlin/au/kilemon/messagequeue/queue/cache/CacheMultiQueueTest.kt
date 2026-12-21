@@ -57,7 +57,9 @@ abstract class CacheMultiQueueTest: MultiQueueTest()
         Assertions.assertThrows(IllegalSubQueueIdentifierException::class.java) {
             multiQueue.add(message)
         }
-        Assertions.assertFalse(multiQueue.contains(message))
+        Assertions.assertThrows(IllegalSubQueueIdentifierException::class.java) {
+            Assertions.assertFalse(multiQueue.contains(message))
+        }
         Assertions.assertFalse(keyManager.contains(subQueue))
     }
 

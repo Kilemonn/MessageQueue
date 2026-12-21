@@ -51,6 +51,6 @@ class MemcachedConfiguration: HasLogger
     @ConditionalOnProperty(name=[MessageQueueSettings.STORAGE_MEDIUM], havingValue="MEMCACHED")
     fun getMemcachedCacheKeyManager(): MemcachedCacheKeyManager
     {
-        return MemcachedCacheKeyManager()
+        return MemcachedCacheKeyManager(messageQueueSettings.cachePrefix)
     }
 }

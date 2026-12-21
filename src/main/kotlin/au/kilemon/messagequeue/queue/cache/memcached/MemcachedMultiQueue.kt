@@ -57,6 +57,11 @@ class MemcachedMultiQueue(private val prefix: String): MultiQueue(), HasLogger, 
 
     override fun getSubQueueInternal(subQueue: String): Queue<QueueMessage>
     {
+        if (cacheKeyManager.getReservedKeys().contains(appendPrefix(subQueue)))
+        {
+            throw IllegalSubQueueIdentifierException(subQueue)
+        }
+
         var queue: Queue<QueueMessage>? = client.get<Queue<QueueMessage>?>(appendPrefix(subQueue))
         if (queue == null)
         {

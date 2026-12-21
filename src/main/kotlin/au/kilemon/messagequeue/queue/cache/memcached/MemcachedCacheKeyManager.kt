@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired
  *
  * @author github.com/Kilemonn
  */
-class MemcachedCacheKeyManager: CacheKeyManager()
+class MemcachedCacheKeyManager(prefix: String): CacheKeyManager(prefix)
 {
     @Autowired
     private lateinit var client: MemcachedClient

@@ -94,7 +94,9 @@ class RedisConfiguration: HasLogger
     /**
      * Parse the provided [MessageQueueSettings.redisMode] to a [RedisMode], defaulting to [RedisMode.STANDALONE] if it cannot be determined.
      */
-    private fun getRedisMode(): RedisMode
+    @Bean
+    @ConditionalOnProperty(name=[MessageQueueSettings.STORAGE_MEDIUM], havingValue="REDIS")
+    fun getRedisMode(): RedisMode
     {
         val defaultMode = RedisMode.STANDALONE
         val redisMode = messageQueueSettings.redisMode
@@ -116,22 +118,17 @@ class RedisConfiguration: HasLogger
 
     /**
      * Create the [RedisConnectionFactory] based on the loaded configuration.
-<<<<<<< HEAD
-     * If [MessageQueueSettings.redisMode] is `true` then multiple endpoints are expected in [MessageQueueSettings.redisEndpoint] and will attempt to be parsed out
-=======
-     * If [MessageQueueSettings.redisUseSentinels] is `true` then multiple endpoints are expected in [MessageQueueSettings.cacheEndpoint] and will attempt to be parsed out
->>>>>>> 36e6084 (Work through adding memcached support. Implementing most methods the same way redis is implemented for now.)
+     * If [MessageQueueSettings.redisMode] is [RedisMode.SENTINEL] then multiple endpoints are expected in [MessageQueueSettings.cacheEndpoint] and will attempt to be parsed out
      * and set into the [RedisSentinelConfiguration].
-     *
+     * <br/>
      * Otherwise, the first endpoint and port provided will be used to create a [RedisStandaloneConfiguration].
      *
      * @return the created [RedisConnectionFactory] based on the configured [MessageQueueSettings]
      */
     @Bean
     @ConditionalOnProperty(name=[MessageQueueSettings.STORAGE_MEDIUM], havingValue="REDIS")
-    fun getConnectionFactory(): RedisConnectionFactory
+    fun getConnectionFactory(@Autowired redisMode: RedisMode): RedisConnectionFactory
     {
-        val redisMode = getRedisMode()
         return if (redisMode == RedisMode.SENTINEL)
         {
             LettuceConnectionFactory(getSentinelConfiguration())
@@ -242,10 +239,10 @@ class RedisConfiguration: HasLogger
      */
     @Bean
     @ConditionalOnProperty(name=[MessageQueueSettings.STORAGE_MEDIUM], havingValue="REDIS")
-    fun getQueueRedisTemplate(): RedisTemplate<String, QueueMessage>
+    fun getQueueRedisTemplate(@Autowired connectionFactory: RedisConnectionFactory): RedisTemplate<String, QueueMessage>
     {
         val template = RedisTemplate<String, QueueMessage>()
-        template.connectionFactory = getConnectionFactory()
+        template.connectionFactory = connectionFactory
         template.keySerializer = StringRedisSerializer()
         return template
     }
@@ -257,20 +254,20 @@ class RedisConfiguration: HasLogger
      */
     @Bean
     @ConditionalOnProperty(name=[MessageQueueSettings.STORAGE_MEDIUM], havingValue="REDIS")
-    fun getAuthMatrixRedisTemplate(): RedisTemplate<String, AuthenticationMatrix>
+    fun getAuthMatrixRedisTemplate(@Autowired connectionFactory: RedisConnectionFactory): RedisTemplate<String, AuthenticationMatrix>
     {
         val template = RedisTemplate<String, AuthenticationMatrix>()
-        template.connectionFactory = getConnectionFactory()
+        template.connectionFactory = connectionFactory
         template.keySerializer = StringRedisSerializer()
         return template
     }
 
     @Bean(name=["RedisCacheKeyManagerTemplate"])
     @ConditionalOnProperty(name=[MessageQueueSettings.STORAGE_MEDIUM], havingValue="REDIS")
-    fun getRedisCacheKeyManagerRedisTemplate(): RedisTemplate<String, String>
+    fun getRedisCacheKeyManagerRedisTemplate(@Autowired connectionFactory: RedisConnectionFactory): RedisTemplate<String, String>
     {
         val template = RedisTemplate<String, String>()
-        template.connectionFactory = getConnectionFactory()
+        template.connectionFactory = connectionFactory
         template.keySerializer = StringRedisSerializer()
         return template
     }
@@ -279,6 +276,6 @@ class RedisConfiguration: HasLogger
     @ConditionalOnProperty(name=[MessageQueueSettings.STORAGE_MEDIUM], havingValue="REDIS")
     fun getRedisCacheKeyManager(): RedisCacheKeyManager
     {
-        return RedisCacheKeyManager()
+        return RedisCacheKeyManager(messageQueueSettings.cachePrefix)
     }
 }

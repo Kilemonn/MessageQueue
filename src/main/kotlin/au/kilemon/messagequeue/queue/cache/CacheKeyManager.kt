@@ -6,7 +6,7 @@ package au.kilemon.messagequeue.queue.cache
  *
  * @author github.com/Kilemonn
  */
-abstract class CacheKeyManager(protected val prefix: String = "")
+abstract class CacheKeyManager(protected val prefix: String)
 {
     companion object
     {
