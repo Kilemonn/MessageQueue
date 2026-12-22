@@ -7,7 +7,6 @@ import au.kilemon.messagequeue.logging.HasLogger
 import org.slf4j.Logger
 import org.springframework.beans.factory.InitializingBean
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.beans.factory.annotation.Qualifier
 
 /**
  * The base Authenticator class. This is responsible to tracking which sub-queues are marked as restricted and
@@ -98,6 +97,10 @@ abstract class MultiQueueAuthenticator: HasLogger, InitializingBean
                     LOG.trace("Allowing access to subQueue [{}] because authenticator mode is set to Hybrid, the requested subQueue is restricted and the subQueue in the request token matches the requested subQueue.", subQueue)
                     return true
                 }
+                else
+                {
+                    LOG.debug("Denying access to requested subQueue [{}] as subQueue identifier in the token does not match [{}]", subQueue, JwtAuthenticationFilter.getSubQueue())
+                }
             }
             else
             {
@@ -108,14 +111,24 @@ abstract class MultiQueueAuthenticator: HasLogger, InitializingBean
         }
         else if (isInRestrictedMode())
         {
-            if (isRestricted(subQueue) && JwtAuthenticationFilter.getSubQueue() == subQueue)
+            if (isRestricted(subQueue))
             {
-                LOG.trace("Allowing access to subQueue [{}] because authenticator mode is set to Restricted, and the requested subQueue is marked as restricted and the subQueue in the request token matches the requested subQueue.", subQueue)
-                return true
+                if (JwtAuthenticationFilter.getSubQueue() == subQueue)
+                {
+                    LOG.trace("Allowing access to subQueue [{}] because authenticator mode is set to Restricted, and the requested subQueue is marked as restricted and the subQueue in the request token matches the requested subQueue.", subQueue)
+                    return true
+                }
+                else
+                {
+                    LOG.debug("Denying access to requested subQueue [{}] as subQueue identifier in the token does not match [{}]", subQueue, JwtAuthenticationFilter.getSubQueue())
+                }
+            }
+            else
+            {
+                LOG.debug("Denying access to requested subQueue [{}] as the queue is not marked as restricted", subQueue)
             }
         }
 
-        LOG.error("Denying access to subQueue [{}]. Invalid restriction mode has been detected, it is not, None/Hybrid/Restricted.", subQueue)
         if (throwException)
         {
             throw MultiQueueAuthorisationException(subQueue, getRestrictionMode())
@@ -233,7 +246,7 @@ abstract class MultiQueueAuthenticator: HasLogger, InitializingBean
         }
         else
         {
-            return if (isRestricted(subQueue))
+            if (isRestricted(subQueue))
             {
                 LOG.info("Removing restriction to sub-queue [{}].", subQueue)
                 removeRestrictionInternal(subQueue)

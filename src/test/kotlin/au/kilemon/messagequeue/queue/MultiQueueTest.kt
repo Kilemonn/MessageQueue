@@ -967,7 +967,7 @@ abstract class MultiQueueTest
             {
                 Assertions.assertThrows(UnsupportedOperationException::class.java)
                 {
-                    multiQueue.iterator()
+                    val _ = multiQueue.iterator()
                 }
             }
         )
