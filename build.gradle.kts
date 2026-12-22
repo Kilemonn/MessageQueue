@@ -1,15 +1,15 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
-val springVersion = "4.0.5"
-val springDocVersion = "3.0.3"
-val testContainersVersion = "2.0.3"
+val springVersion = "4.2.1"
+val springDocVersion = "3.3.0"
+val testContainersVersion = "2.0.5"
 
 plugins {
-    id("org.springframework.boot") version "4.0.5"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
     kotlin("jvm") version "2.5.0"
-    kotlin("plugin.spring") version "2.3.10"
+    kotlin("plugin.spring") version "2.5.0"
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
 
@@ -48,17 +48,17 @@ dependencies {
 
     // Database drivers
     // https://mvnrepository.com/artifact/com.mysql/mysql-connector-j
-    implementation("com.mysql:mysql-connector-j:9.3.0")
+    implementation("com.mysql:mysql-connector-j:26.10.0")
     // https://mvnrepository.com/artifact/org.postgresql/postgresql
-    implementation("org.postgresql:postgresql:42.7.8")
+    implementation("org.postgresql:postgresql:42.7.15")
     // https://mvnrepository.com/artifact/com.microsoft.sqlserver/mssql-jdbc
-    implementation("com.microsoft.sqlserver:mssql-jdbc:13.2.1.jre11")
+    implementation("com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11")
     // https://mvnrepository.com/artifact/org.xerial/sqlite-jdbc
-    implementation("org.xerial:sqlite-jdbc:3.50.1.0")
+    implementation("org.xerial:sqlite-jdbc:3.55.0.0")
 
     // DB Dialects (Needed for SQLLite)
     // https://mvnrepository.com/artifact/org.hibernate.orm/hibernate-community-dialects
-    implementation("org.hibernate.orm:hibernate-community-dialects:7.0.8.Final")
+    implementation("org.hibernate.orm:hibernate-community-dialects:7.4.18.Final")
 
     // No SQL drivers
     // https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-data-mongodb
@@ -66,7 +66,7 @@ dependencies {
 
     // JWT token
     // https://mvnrepository.com/artifact/com.auth0/java-jwt
-    implementation("com.auth0:java-jwt:4.5.0")
+    implementation("com.auth0:java-jwt:4.6.2")
 
     /* Test dependencies */
 
