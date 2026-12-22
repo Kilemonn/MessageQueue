@@ -164,7 +164,7 @@ abstract class MultiQueueAuthenticator: HasLogger, InitializingBean
         {
             val restricted = isRestrictedInternal(subQueue)
             LOG.debug("Determined that subQueue [{}] is restricted [{}].", subQueue, restricted)
-            return restricted
+            restricted
         }
     }
 

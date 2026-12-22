@@ -129,7 +129,7 @@ class QueueConfiguration : HasLogger
                 authenticator = MongoAuthenticator()
             }
             StorageMedium.MEMCACHED.toString() -> {
-                authenticator = MemcachedAuthenticator()
+                authenticator = MemcachedAuthenticator(messageQueueSettings.cachePrefix)
             }
         }
 

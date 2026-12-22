@@ -14,12 +14,17 @@ import java.util.stream.Collectors
  *
  * @author github.com/Kilemonn
  */
-class MemcachedAuthenticator: MultiQueueAuthenticator()
+class MemcachedAuthenticator(private val prefix: String): MultiQueueAuthenticator()
 {
     override val LOG: Logger = this.initialiseLogger()
 
     @Autowired
     private lateinit var client: MemcachedClient
+
+    private fun getRestrictedEntryKey(): String
+    {
+        return "$prefix$RESTRICTED_KEY"
+    }
 
     override fun isRestrictedInternal(subQueue: String): Boolean
     {
@@ -32,7 +37,7 @@ class MemcachedAuthenticator: MultiQueueAuthenticator()
         val added = restricted.add(AuthenticationMatrix(subQueue))
         if (added)
         {
-            client.set(RESTRICTED_KEY, 0, restricted)
+            client.set(getRestrictedEntryKey(), 0, restricted)
         }
     }
 
@@ -42,7 +47,7 @@ class MemcachedAuthenticator: MultiQueueAuthenticator()
         val removed = restricted.remove(AuthenticationMatrix(subQueue))
         if (removed)
         {
-            client.set(RESTRICTED_KEY, 0, restricted)
+            client.set(getRestrictedEntryKey(), 0, restricted)
         }
         return removed
     }
@@ -55,7 +60,7 @@ class MemcachedAuthenticator: MultiQueueAuthenticator()
     {
         if (!isInNoneMode())
         {
-            return setOf(RESTRICTED_KEY)
+            return setOf(getRestrictedEntryKey())
         }
         return setOf()
     }
@@ -67,14 +72,14 @@ class MemcachedAuthenticator: MultiQueueAuthenticator()
 
     private fun getMembersSet(): HashSet<AuthenticationMatrix>
     {
-        return client.get<HashSet<AuthenticationMatrix>>(RESTRICTED_KEY) ?: HashSet()
+        return client.get<HashSet<AuthenticationMatrix>>(getRestrictedEntryKey()) ?: HashSet()
     }
 
     override fun clearRestrictedSubQueues(): Long
     {
         val members = getMembersSet()
         val existingMembersSize = members.size.toLong()
-        client.delete(RESTRICTED_KEY)
+        client.delete(getRestrictedEntryKey())
         return existingMembersSize
     }
 }

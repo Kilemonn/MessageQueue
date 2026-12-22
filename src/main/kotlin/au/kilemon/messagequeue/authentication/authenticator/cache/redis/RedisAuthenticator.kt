@@ -25,6 +25,11 @@ class RedisAuthenticator(private val prefix: String): MultiQueueAuthenticator()
     @Autowired
     private lateinit var redisTemplate: RedisTemplate<String, AuthenticationMatrix>
 
+    private fun getRestrictedEntryKey(): String
+    {
+        return "$prefix$RESTRICTED_KEY"
+    }
+
     /**
      * Overriding to completely remove all access to the [RESTRICTED_KEY].
      * Only if [isInNoneMode] returns `false`.
@@ -33,14 +38,14 @@ class RedisAuthenticator(private val prefix: String): MultiQueueAuthenticator()
     {
         if (!isInNoneMode())
         {
-            return setOf("$prefix$RESTRICTED_KEY")
+            return setOf(getRestrictedEntryKey())
         }
         return setOf()
     }
 
     private fun getMembersSet(): Set<AuthenticationMatrix>
     {
-        return redisTemplate.opsForSet().members(RESTRICTED_KEY) ?: HashSet()
+        return redisTemplate.opsForSet().members(getRestrictedEntryKey()) ?: HashSet()
     }
 
     override fun isRestrictedInternal(subQueue: String): Boolean
@@ -50,12 +55,12 @@ class RedisAuthenticator(private val prefix: String): MultiQueueAuthenticator()
 
     override fun addRestrictedEntryInternal(subQueue: String)
     {
-        redisTemplate.opsForSet().add(RESTRICTED_KEY, AuthenticationMatrix(subQueue))
+        redisTemplate.opsForSet().add(getRestrictedEntryKey(), AuthenticationMatrix(subQueue))
     }
 
     override fun removeRestrictionInternal(subQueue: String): Boolean
     {
-        val result = redisTemplate.opsForSet().remove(RESTRICTED_KEY, AuthenticationMatrix(subQueue))
+        val result = redisTemplate.opsForSet().remove(getRestrictedEntryKey(), AuthenticationMatrix(subQueue))
         return result != null && result > 0
     }
 
@@ -68,7 +73,7 @@ class RedisAuthenticator(private val prefix: String): MultiQueueAuthenticator()
     {
         val members = getMembersSet()
         val existingMembersSize = members.size.toLong()
-        redisTemplate.delete(RESTRICTED_KEY)
+        redisTemplate.delete(getRestrictedEntryKey())
         return existingMembersSize
     }
 }
